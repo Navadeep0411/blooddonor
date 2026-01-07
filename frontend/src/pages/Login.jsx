@@ -31,16 +31,18 @@ const Login = () => {
     }
 
     if (user) {
-      // Wait a moment for profile to load
+      // Navigate based on user role after a short delay to ensure profile is loaded
       setTimeout(() => {
+        // Check profile from context or navigate to default
         if (profile?.role === 'donor') {
           navigate('/donor-register')
         } else {
           navigate('/find-blood')
         }
-      }, 500)
+      }, 1000)
+    } else {
+      setLoading(false)
     }
-    setLoading(false)
   }
 
   return (
