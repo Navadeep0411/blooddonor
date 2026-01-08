@@ -95,3 +95,4 @@ Once Supabase is connected, you can:
 - Search for blood donors
 - All data will be securely stored in your Supabase database
 
+

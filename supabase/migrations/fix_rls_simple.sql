@@ -11,3 +11,4 @@ CREATE POLICY "Users can insert their own profile"
     auth.uid() = id
   );
 
+
