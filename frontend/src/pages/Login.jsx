@@ -31,17 +31,8 @@ const Login = () => {
     }
 
     if (user) {
-      // Navigate based on user role after a short delay to ensure profile is loaded
-      setTimeout(() => {
-        // Check profile from context or navigate to default
-        if (profile?.role === 'donor') {
-          navigate('/donor-register')
-        } else {
-          navigate('/find-blood')
-        }
-      }, 1000)
-    } else {
-      setLoading(false)
+      // Redirect to the new dashboard page
+      navigate('/dashboard')
     }
   }
 

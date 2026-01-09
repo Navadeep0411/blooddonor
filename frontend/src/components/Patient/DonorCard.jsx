@@ -15,12 +15,12 @@ const DonorCard = ({ donor }) => {
             <span className="detail-value blood-group">{donor.blood_group}</span>
           </div>
           <div className="detail-item">
-            <span className="detail-label">Location:</span>
-            <span className="detail-value">{donor.location}</span>
-          </div>
-          <div className="detail-item">
             <span className="detail-label">Pincode:</span>
             <span className="detail-value">{donor.pincode}</span>
+          </div>
+          <div className="detail-item">
+            <span className="detail-label">Phone:</span>
+            <span className="detail-value">{donor.phone}</span>
           </div>
         </div>
       </div>

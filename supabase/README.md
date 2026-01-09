@@ -18,15 +18,14 @@
    VITE_SUPABASE_ANON_KEY=your_anon_key
    ```
 
-## Tables Created
+## Tables
 
-- **profiles**: Stores user profile information (email, role, pincode)
-- **donors**: Stores donor-specific information (name, blood group, location, phone)
+- **profiles**: Unified user profiles with all necessary details (full name, email, phone, blood group, pincode) and a new `is_available_to_donate` status.
 
 ## Security
 
-Row Level Security (RLS) is enabled on both tables to ensure:
-- Users can only access their own profile
-- Patients can search donors by pincode and blood group
-- Donors can manage their own donor profile
+Row Level Security (RLS) is enabled on the `profiles` table to ensure:
+- Users can only access and update their own profile.
+- Any authenticated user can search for other users who are `is_available_to_donate = true`, filtering by blood group and pincode.
+- Users cannot see their own profile in search results for donors.
 

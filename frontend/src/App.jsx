@@ -3,9 +3,8 @@ import { AuthProvider } from './context/AuthContext'
 import Home from './pages/Home'
 import Register from './pages/Register'
 import Login from './pages/Login'
-import DonorRegister from './pages/DonorRegister'
+import Dashboard from './pages/Dashboard'
 import FindBlood from './pages/FindBlood'
-import Donate from './pages/Donate'
 import './App.css'
 
 function App() {
@@ -16,9 +15,8 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/register" element={<Register />} />
           <Route path="/login" element={<Login />} />
-          <Route path="/donor-register" element={<DonorRegister />} />
           <Route path="/find-blood" element={<FindBlood />} />
-          <Route path="/donate" element={<Donate />} />
+          <Route path="/dashboard" element={<Dashboard />} />
         </Routes>
       </Router>
     </AuthProvider>

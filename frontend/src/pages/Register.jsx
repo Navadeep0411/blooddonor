@@ -7,14 +7,20 @@ import './Register.css'
 const Register = () => {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [full_name, setFullName] = useState('')
+  const [phone, setPhone] = useState('')
+  const [blood_group, setBloodGroup] = useState('')
   const [pincode, setPincode] = useState('')
-  const [role, setRole] = useState('patient')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const { signUp } = useAuth()
   const navigate = useNavigate()
 
   const validateForm = () => {
+    if (!full_name.trim()) {
+      setError('Full name is required')
+      return false
+    }
     if (!email) {
       setError('Email is required')
       return false
@@ -25,6 +31,14 @@ const Register = () => {
     }
     if (!password || password.length < 6) {
       setError('Password must be at least 6 characters')
+      return false
+    }
+    if (!phone || phone.replace(/\D/g, '').length !== 10) {
+      setError('Phone number is required and must be 10 digits')
+      return false
+    }
+    if (!blood_group) {
+      setError('Blood group is required')
       return false
     }
     if (!pincode || pincode.length !== 6 || !/^\d{6}$/.test(pincode)) {
@@ -43,7 +57,7 @@ const Register = () => {
     }
 
     setLoading(true)
-    const { user, error: signUpError } = await signUp(email, password, role, pincode)
+    const { user, error: signUpError } = await signUp(full_name, email, password, phone, blood_group, pincode)
 
     if (signUpError) {
       setError(signUpError)
@@ -52,11 +66,7 @@ const Register = () => {
     }
 
     if (user) {
-      if (role === 'donor') {
-        navigate('/donor-register')
-      } else {
-        navigate('/find-blood')
-      }
+      navigate('/dashboard') // Redirect to the new dashboard page
     }
     setLoading(false)
   }
@@ -76,27 +86,17 @@ const Register = () => {
           <Link to="/login" className="sign-in-link">Or sign in to your account</Link>
 
           <form onSubmit={handleSubmit} className="register-form">
-            <div className="role-selector">
-              <label className="role-label">
-                <input
-                  type="radio"
-                  name="role"
-                  value="patient"
-                  checked={role === 'patient'}
-                  onChange={(e) => setRole(e.target.value)}
-                />
-                <span>Patient</span>
-              </label>
-              <label className="role-label">
-                <input
-                  type="radio"
-                  name="role"
-                  value="donor"
-                  checked={role === 'donor'}
-                  onChange={(e) => setRole(e.target.value)}
-                />
-                <span>Donor</span>
-              </label>
+            <div className="form-group">
+              <label htmlFor="full_name" className="form-label">Full Name</label>
+              <input
+                type="text"
+                id="full_name"
+                className="form-input"
+                placeholder="Enter your full name"
+                value={full_name}
+                onChange={(e) => setFullName(e.target.value)}
+                required
+              />
             </div>
 
             <div className="form-group">
@@ -141,6 +141,44 @@ const Register = () => {
                 required
                 maxLength={6}
               />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="phone" className="form-label">Phone Number</label>
+              <div className="phone-input">
+                <span className="phone-prefix">+91</span>
+                <input
+                  type="text"
+                  id="phone"
+                  name="phone"
+                  className="form-input"
+                  placeholder="Enter 10-digit phone number"
+                  value={phone}
+                  onChange={(e) => {
+                    const value = e.target.value.replace(/\D/g, '').slice(0, 10)
+                    setPhone(value)
+                  }}
+                  required
+                  maxLength={10}
+                />
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="blood_group" className="form-label">Blood Type</label>
+              <select
+                id="blood_group"
+                name="blood_group"
+                className="form-input"
+                value={blood_group}
+                onChange={(e) => setBloodGroup(e.target.value)}
+                required
+              >
+                <option value="">Select blood type</option>
+                {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map(bg => (
+                  <option key={bg} value={bg}>{bg}</option>
+                ))}
+              </select>
             </div>
 
             {error && <div className="error-message">{error}</div>}

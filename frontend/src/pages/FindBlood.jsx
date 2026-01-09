@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import Header from '../components/Layout/Header'
 import DonorCard from '../components/Patient/DonorCard'
-import { searchDonors } from '../services/api'
+import { searchAvailableDonors } from '../services/api'
 import './FindBlood.css'
 
 const FindBlood = () => {
@@ -19,7 +19,7 @@ const FindBlood = () => {
   const [loading, setLoading] = useState(false)
   const [hasSearched, setHasSearched] = useState(false)
 
-  // Require authentication for searching (RLS policy requires patient role)
+  // Require authentication for searching (RLS policy handles filtering for is_available_to_donate = true)
   useEffect(() => {
     if (!authLoading && !user) {
       navigate('/login')
@@ -52,7 +52,7 @@ const FindBlood = () => {
     setLoading(true)
 
     try {
-      const results = await searchDonors(searchData.blood_group, searchData.pincode)
+      const results = await searchAvailableDonors(searchData.blood_group, searchData.pincode)
       setDonors(results)
       setHasSearched(true)
       if (results.length === 0) {
@@ -77,7 +77,14 @@ const FindBlood = () => {
   }
 
   if (authLoading) {
-    return <div>Loading...</div>
+    return (
+      <>
+        <Header />
+        <div style={{ padding: '2rem', textAlign: 'center', color: '#ffffff', minHeight: '100vh' }}>
+          Loading...
+        </div>
+      </>
+    )
   }
 
   return (

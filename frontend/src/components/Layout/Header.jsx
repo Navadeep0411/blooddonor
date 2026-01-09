@@ -24,11 +24,10 @@ const Header = () => {
         <nav className="nav">
           <Link to="/" className="nav-link">Home</Link>
           <Link to="/find-blood" className="nav-link">Find Blood</Link>
-          <Link to="/donate" className="nav-link">Donate</Link>
           {user ? (
             <>
+              <Link to="/dashboard" className="nav-link">Dashboard</Link>
               <button onClick={handleSignOut} className="nav-link">Sign Out</button>
-              <Link to="/register" className="register-btn">Register</Link>
             </>
           ) : (
             <>

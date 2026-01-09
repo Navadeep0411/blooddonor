@@ -12,48 +12,12 @@ export const getUserProfile = async (userId) => {
   return data
 }
 
-// Get donor by user_id
-export const getDonorByUserId = async (userId) => {
+// Search for available users (who are donors) by blood group and pincode
+export const searchAvailableDonors = async (bloodGroup, pincode) => {
   const { data, error } = await supabase
-    .from('donors')
-    .select('*')
-    .eq('user_id', userId)
-    .single()
-  
-  if (error && error.code !== 'PGRST116') throw error // PGRST116 = no rows returned
-  return data
-}
-
-// Create donor profile
-export const createDonorProfile = async (donorData) => {
-  const { data, error } = await supabase
-    .from('donors')
-    .insert([donorData])
-    .select()
-    .single()
-  
-  if (error) throw error
-  return data
-}
-
-// Update donor profile
-export const updateDonorProfile = async (userId, donorData) => {
-  const { data, error } = await supabase
-    .from('donors')
-    .update(donorData)
-    .eq('user_id', userId)
-    .select()
-    .single()
-  
-  if (error) throw error
-  return data
-}
-
-// Search donors by blood group and pincode
-export const searchDonors = async (bloodGroup, pincode) => {
-  const { data, error } = await supabase
-    .from('donors')
-    .select('*')
+    .from('profiles')
+    .select('id, full_name, blood_group, pincode, phone')
+    .eq('is_available_to_donate', true)
     .eq('blood_group', bloodGroup)
     .eq('pincode', pincode)
   
@@ -61,3 +25,15 @@ export const searchDonors = async (bloodGroup, pincode) => {
   return data || []
 }
 
+// Update user profile (used for updating availability status)
+export const updateProfile = async (userId, profileData) => {
+  const { data, error } = await supabase
+    .from('profiles')
+    .update(profileData)
+    .eq('id', userId)
+    .select()
+    .single()
+  
+  if (error) throw error
+  return data
+}

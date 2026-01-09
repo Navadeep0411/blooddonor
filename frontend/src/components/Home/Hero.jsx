@@ -19,7 +19,7 @@ const Hero = () => {
           Connect with blood donors and hospitals in your area. Every donation counts towards saving a precious life.
         </p>
         <div className="hero-buttons">
-          <Link to="/donor-register" className="btn-donor">Become a Donor</Link>
+          <Link to="/register" className="btn-donor">Become a Donor</Link>
           <Link to="/find-blood" className="btn-find-blood">Find Blood Now</Link>
         </div>
       </div>

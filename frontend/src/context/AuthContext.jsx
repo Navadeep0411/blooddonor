@@ -56,20 +56,48 @@ export const AuthProvider = ({ children }) => {
   const loadProfile = async (userId) => {
     try {
       const userProfile = await getUserProfile(userId)
-      setProfile(userProfile)
+      if (userProfile) {
+        setProfile(userProfile)
+      } else {
+        console.warn('No profile found for user:', userId)
+        setProfile(null)
+      }
     } catch (error) {
       console.error('Error loading profile:', error)
+      // Don't set profile to null if it's a column missing error - that means migration wasn't run
+      if (error.message && error.message.includes('column') && error.message.includes('does not exist')) {
+        console.error('Database migration not run! Please run the migration SQL in Supabase.')
+        alert('Database schema mismatch! Please run the migration SQL file in your Supabase SQL Editor.')
+      }
       setProfile(null)
     } finally {
       setLoading(false)
     }
   }
 
-  const signUp = async (email, password, role, pincode) => {
+  const signUp = async (full_name, email, password, phone, blood_group, pincode) => {
     try {
-      // Validate pincode
-      if (!pincode || pincode.length !== 6) {
-        throw new Error('Pincode is required and must be 6 digits')
+      // Validate inputs
+      if (!full_name.trim()) {
+        throw new Error('Full name is required')
+      }
+      if (!email) {
+        throw new Error('Email is required')
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        throw new Error('Please enter a valid email address')
+      }
+      if (!password || password.length < 6) {
+        throw new Error('Password must be at least 6 characters')
+      }
+      if (!phone || phone.replace(/\D/g, '').length !== 10) {
+        throw new Error('Phone number is required and must be 10 digits')
+      }
+      if (!blood_group) {
+        throw new Error('Blood group is required')
+      }
+      if (!pincode || pincode.length !== 6 || !/^\d{6}$/.test(pincode)) {
+        throw new Error('Pincode is required and must be exactly 6 digits')
       }
 
       // Create auth user
@@ -84,35 +112,21 @@ export const AuthProvider = ({ children }) => {
         throw new Error('Failed to create user account')
       }
 
-      // Create profile using RPC function (bypasses RLS) or direct insert
-      // Try RPC function first (if it exists), fallback to direct insert
-      let profileError = null
-      
-      // Try using the database function first (if it exists)
-      const { error: rpcError } = await supabase.rpc('create_user_profile', {
-        user_id: authData.user.id,
-        user_email: email,
-        user_role: role,
-        user_pincode: pincode,
-      })
-
-      if (rpcError) {
-        // If RPC function doesn't exist or fails, try direct insert
-        console.log('RPC function not available, trying direct insert:', rpcError.message)
-        const { error: insertError } = await supabase
-          .from('profiles')
-          .insert([
-            {
-              id: authData.user.id,
-              email: email,
-              role: role,
-              pincode: pincode,
-            },
-          ])
-        profileError = insertError
-      } else {
-        profileError = null
-      }
+      // Create profile with default is_available_to_donate = false
+      const phoneFormatted = `+91${phone.replace(/\D/g, '')}`
+      const { error: profileError } = await supabase
+        .from('profiles')
+        .insert([
+          {
+            id: authData.user.id,
+            full_name: full_name.trim(),
+            email: email,
+            phone: phoneFormatted,
+            blood_group: blood_group,
+            pincode: pincode,
+            is_available_to_donate: false, // Default to false
+          },
+        ])
 
       if (profileError) {
         console.error('Profile creation error:', profileError)
@@ -122,6 +136,26 @@ export const AuthProvider = ({ children }) => {
       return { user: authData.user, error: null }
     } catch (error) {
       return { user: null, error: error.message }
+    }
+  }
+
+  const updateAvailabilityStatus = async (userId, status) => {
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .update({ is_available_to_donate: status })
+        .eq('id', userId)
+        .select()
+        .single()
+      
+      if (error) throw error
+      
+      // Update local profile state
+      setProfile(prev => ({ ...prev, is_available_to_donate: status }))
+      return { data, error: null }
+    } catch (error) {
+      console.error('Error updating availability status:', error)
+      return { data: null, error: error.message }
     }
   }
 
@@ -180,6 +214,7 @@ export const AuthProvider = ({ children }) => {
     signUp,
     signIn,
     signOut,
+    updateAvailabilityStatus,
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
