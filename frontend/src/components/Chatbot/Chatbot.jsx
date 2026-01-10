@@ -32,7 +32,12 @@ const Chatbot = () => {
     setIsLoading(true)
 
     try {
-      const apiKey = 'AIzaSyB_0rO9-HKpfPDa1jLJHuBUjzekiSfBIq8'
+      const apiKey = import.meta.env.VITE_GEMINI_API_KEY || ''
+      
+      if (!apiKey) {
+        throw new Error('Gemini API key is not configured. Please set VITE_GEMINI_API_KEY in your environment variables.')
+      }
+      
       const systemPrompt = 'You are a helpful assistant for a blood donation platform. Help users with questions about blood donation, finding donors, becoming a donor, and general information. Keep responses concise, friendly, and informative.\n\n'
       
       // Build the full prompt with context

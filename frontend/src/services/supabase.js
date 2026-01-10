@@ -20,8 +20,8 @@ export const supabase = createClient(
   }
 )
 
-// Log warning if env vars are missing
-if (!isConfigured) {
+// Log warning if env vars are missing (only in development)
+if (!isConfigured && import.meta.env.DEV) {
   console.warn('⚠️ Supabase is not configured!')
   console.warn('Please create a .env file in the frontend directory with:')
   console.warn('VITE_SUPABASE_URL=your_supabase_url')

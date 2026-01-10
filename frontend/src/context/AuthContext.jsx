@@ -29,7 +29,9 @@ export const AuthProvider = ({ children }) => {
         }
       })
       .catch((error) => {
-        console.error('Error getting session:', error)
+        if (import.meta.env.DEV) {
+          console.error('Error getting session:', error)
+        }
         setLoading(false)
       })
 
@@ -59,14 +61,20 @@ export const AuthProvider = ({ children }) => {
       if (userProfile) {
         setProfile(userProfile)
       } else {
-        console.warn('No profile found for user:', userId)
+        if (import.meta.env.DEV) {
+          console.warn('No profile found for user:', userId)
+        }
         setProfile(null)
       }
     } catch (error) {
-      console.error('Error loading profile:', error)
+      if (import.meta.env.DEV) {
+        console.error('Error loading profile:', error)
+      }
       // Don't set profile to null if it's a column missing error - that means migration wasn't run
       if (error.message && error.message.includes('column') && error.message.includes('does not exist')) {
-        console.error('Database migration not run! Please run the migration SQL in Supabase.')
+        if (import.meta.env.DEV) {
+          console.error('Database migration not run! Please run the migration SQL in Supabase.')
+        }
         alert('Database schema mismatch! Please run the migration SQL file in your Supabase SQL Editor.')
       }
       setProfile(null)
@@ -129,7 +137,9 @@ export const AuthProvider = ({ children }) => {
         ])
 
       if (profileError) {
-        console.error('Profile creation error:', profileError)
+        if (import.meta.env.DEV) {
+          console.error('Profile creation error:', profileError)
+        }
         throw profileError
       }
 
@@ -154,14 +164,18 @@ export const AuthProvider = ({ children }) => {
       setProfile(prev => ({ ...prev, is_available_to_donate: status }))
       return { data, error: null }
     } catch (error) {
-      console.error('Error updating availability status:', error)
+      if (import.meta.env.DEV) {
+        console.error('Error updating availability status:', error)
+      }
       return { data: null, error: error.message }
     }
   }
 
   const signIn = async (email, password) => {
     try {
-      console.log('Attempting to sign in:', email)
+      if (import.meta.env.DEV) {
+        console.log('Attempting to sign in:', email)
+      }
       
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
@@ -169,7 +183,9 @@ export const AuthProvider = ({ children }) => {
       })
 
       if (error) {
-        console.error('Sign in error:', error)
+        if (import.meta.env.DEV) {
+          console.error('Sign in error:', error)
+        }
         // Provide more helpful error messages
         let errorMessage = error.message
         
@@ -185,18 +201,24 @@ export const AuthProvider = ({ children }) => {
       }
 
       if (!data || !data.user) {
-        console.error('No user data returned')
+        if (import.meta.env.DEV) {
+          console.error('No user data returned')
+        }
         return { user: null, error: 'Failed to sign in. Please try again.' }
       }
 
-      console.log('Sign in successful:', data.user.id)
+      if (import.meta.env.DEV) {
+        console.log('Sign in successful:', data.user.id)
+      }
       
       // Load profile after successful sign in
       await loadProfile(data.user.id)
 
       return { user: data.user, error: null }
     } catch (error) {
-      console.error('Unexpected sign in error:', error)
+      if (import.meta.env.DEV) {
+        console.error('Unexpected sign in error:', error)
+      }
       return { user: null, error: error.message || 'An unexpected error occurred. Please try again.' }
     }
   }

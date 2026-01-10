@@ -16,6 +16,10 @@ dist-ssr
 .env
 .env.local
 .env.production
+.env.*.local
+
+# Vercel
+.vercel
 
 # Editor directories and files
 .vscode/*
